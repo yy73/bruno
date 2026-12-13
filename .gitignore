@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# 构建产物（CI 重新生成）
+packages/*/dist/
+packages/bruno-electron/out/
+packages/bruno-electron/web/
+
+# 根目录构建残留
+/index.*.js*
+
+# 桌面安装包（>100M 超 GitHub 限制，不入库）
+*.dmg
+*.zip
+
+# 本地环境与工具
+.dsh-home/
+.cache/
+.claude/
+.DS_Store
+
+# 项目记忆库（自带独立 .git，自己管理自己）
+.memory/

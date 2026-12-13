@@ -1,0 +1,75 @@
+name: Build macOS (arm64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      retention-days:
+        description: Artifact 保留天数（私有仓库存储配额有限）
+        required: false
+        default: '3'
+
+jobs:
+  build:
+    name: dmg + zip (arm64, ad-hoc)
+    timeout-minutes: 60
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build internal packages
+        run: |
+          npm run build:bruno-common
+          npm run build:bruno-requests
+          npm run build:bruno-filestore
+          npm run build:bruno-io
+          npm run build:bruno-sqlite
+          npm run build:bruno-converters
+          npm run build:bruno-query
+          npm run build:schema-types
+          npm run build:graphql-docs
+
+      - name: Build web
+        run: npm run build:web
+
+      - name: Prepare electron web dir
+        run: |
+          cd packages/bruno-electron
+          rm -rf out web
+          mkdir web
+          cp -R ../bruno-app/dist/. web/
+          sed -i '' 's@/static/@static/@g' web/*.html
+          sed -i '' 's@/static/font@../../static/font@g' web/static/css/*.*.css
+          find web -name '*.map' -delete
+
+      - name: Build electron app (mac arm64)
+        working-directory: packages/bruno-electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          node ../../node_modules/electron-builder/cli.js --mac dmg zip --arm64 \
+            --config electron-builder-config.js --config.npmRebuild=false
+
+      - name: Ad-hoc sign & verify
+        run: |
+          cd packages/bruno-electron/out
+          codesign --force --deep --sign - mac-arm64/Bruno.app
+          lipo -archs mac-arm64/Bruno.app/Contents/MacOS/Bruno
+          unzip -tq bruno_*_arm64_mac.zip > /dev/null
+          hdiutil verify bruno_*_arm64_mac.dmg
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bruno-mac-arm64
+          path: |
+            packages/bruno-electron/out/*.dmg
+            packages/bruno-electron/out/*.zip
+          retention-days: ${{ inputs.retention-days }}
+          if-no-files-found: error

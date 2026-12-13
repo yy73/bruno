@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "jsx": "react",
+    "target": "es2017",
+    "allowSyntheticDefaultImports": false,
+    "baseUrl": "./",
+    "paths": {
+      "assets/*": ["src/assets/*"],
+      "ui/*": ["src/ui/*"],
+      "components/*": ["src/components/*"],
+      "hooks/*": ["src/hooks/*"],
+      "themes/*": ["src/themes/*"],
+      "api/*": ["src/api/*"],
+      "pageComponents/*": ["src/pageComponents/*"],
+      "providers/*": ["src/providers/*"],
+      "utils/*": ["src/utils/*"],
+      "i18n": ["src/i18n"],
+      "i18n/*": ["src/i18n/*"]
+    }
+  },
+  "exclude": ["node_modules", "dist"]
+}
