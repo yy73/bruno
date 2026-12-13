@@ -57,7 +57,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
           node ../../node_modules/electron-builder/cli.js --mac dmg zip --arm64 \
-            --config electron-builder-config.js --config.npmRebuild=false
+            --config electron-builder-config.js --config.npmRebuild=false --publish never
 
       - name: Ad-hoc sign & verify
         run: |
