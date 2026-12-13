@@ -25,15 +25,18 @@ jobs:
 
       - name: Build internal packages
         run: |
+          npm run build:graphql-docs
+          npm run build:bruno-query
           npm run build:bruno-common
+          npm run build:bruno-converters
           npm run build:bruno-requests
+          npm run build:schema-types
           npm run build:bruno-filestore
           npm run build:bruno-io
           npm run build:bruno-sqlite
-          npm run build:bruno-converters
-          npm run build:bruno-query
-          npm run build:schema-types
-          npm run build:graphql-docs
+
+      - name: Bundle JS sandbox libraries
+        run: npm run sandbox:bundle-libraries --workspace=packages/bruno-js
 
       - name: Build web
         run: npm run build:web
