@@ -47,25 +47,36 @@ jobs:
           rm -rf out web
           mkdir web
           cp -R ../bruno-app/dist/. web/
-          sed -i '' 's@/static/@static/@g' web/*.html
-          sed -i '' 's@/static/font@../../static/font@g' web/static/css/*.*.css
+          # rsbuild 的 assetPrefix 是 './'：index.html 里的 ./static/ 本来就对，不能改
+          # （写成 s@/static/@static/@g 会把它变成 .static/，前端全部 404 → 白屏）
+          # 只需把 css 里相对 css 目录的 ./static/font 指到 ../font
+          sed -i '' 's@url(\./static/font@url(../font@g' web/static/css/*.css
           find web -name '*.map' -delete
 
-      - name: Build electron app (mac arm64)
+      - name: Build electron app (mac arm64, unpacked)
         working-directory: packages/bruno-electron
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: |
-          node ../../node_modules/electron-builder/cli.js --mac dmg zip --arm64 \
+          node ../../node_modules/electron-builder/cli.js --mac --arm64 --dir \
             --config electron-builder-config.js --config.npmRebuild=false --publish never
 
-      - name: Ad-hoc sign & verify
+      - name: Ad-hoc sign the app
+        run: codesign --force --deep --sign - packages/bruno-electron/out/mac-arm64/Bruno.app
+
+      - name: Package dmg + zip from the signed app
+        working-directory: packages/bruno-electron/out
         run: |
-          cd packages/bruno-electron/out
-          codesign --force --deep --sign - mac-arm64/Bruno.app
+          ditto -c -k --sequesterRsrc --keepParent mac-arm64/Bruno.app bruno_2.0.0_arm64_mac.zip
+          hdiutil create -volname Bruno -srcfolder mac-arm64/Bruno.app -ov -format UDZO bruno_2.0.0_arm64_mac.dmg
+
+      - name: Verify
+        working-directory: packages/bruno-electron/out
+        run: |
+          codesign -dv mac-arm64/Bruno.app 2>&1 | grep -E 'Identifier|Signature|Sealed'
           lipo -archs mac-arm64/Bruno.app/Contents/MacOS/Bruno
-          unzip -tq bruno_*_arm64_mac.zip > /dev/null
-          hdiutil verify bruno_*_arm64_mac.dmg
+          unzip -tq bruno_2.0.0_arm64_mac.zip > /dev/null
+          hdiutil verify bruno_2.0.0_arm64_mac.dmg
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4

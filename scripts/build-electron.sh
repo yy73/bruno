@@ -14,8 +14,10 @@ cp -r packages/bruno-app/dist/* packages/bruno-electron/web
 
 
 # Update static paths
-sed -i'' -e 's@/static/@static/@g' packages/bruno-electron/web/**.html
-sed -i'' -e 's@/static/font@../../static/font@g' packages/bruno-electron/web/static/css/**.**.css
+# rsbuild 的 assetPrefix 是 './'：web/index.html 里的 ./static/ 已正确，不能重写
+# （旧写法 s@/static/@static/@g 会把它变成 .static/，导致 JS 全部 404、界面白屏）
+# css 中字体相对 css 目录写成 ./static/font，需改为 ../font
+sed -i'' -e 's@url(\./static/font@url(../font@g' packages/bruno-electron/web/static/css/*.css
 
 # Remove sourcemaps
 find packages/bruno-electron/web -name '*.map' -type f -delete
