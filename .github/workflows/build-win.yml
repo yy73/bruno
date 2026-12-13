@@ -1,0 +1,77 @@
+name: Build Windows (x64)
+
+on:
+  workflow_dispatch:
+    inputs:
+      retention-days:
+        description: Artifact 保留天数
+        required: false
+        default: '3'
+
+jobs:
+  build:
+    name: nsis installer (x64)
+    timeout-minutes: 60
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build internal packages
+        run: |
+          npm run build:graphql-docs
+          npm run build:bruno-query
+          npm run build:bruno-common
+          npm run build:bruno-converters
+          npm run build:bruno-requests
+          npm run build:schema-types
+          npm run build:bruno-filestore
+          npm run build:bruno-io
+          npm run build:bruno-sqlite
+
+      - name: Bundle JS sandbox libraries
+        run: npm run sandbox:bundle-libraries --workspace=packages/bruno-js
+
+      - name: Build web
+        run: npm run build:web
+
+      - name: Prepare electron web dir
+        run: |
+          cd packages/bruno-electron
+          rm -rf out web
+          mkdir web
+          cp -R ../bruno-app/dist/. web/
+          # 跨平台改写（Windows runner 的 sed 是 GNU 版，用 node 更稳）
+          node -e "const fs=require('fs'),p=require('path');const d='web/static/css';for(const f of fs.readdirSync(d)){if(!f.endsWith('.css'))continue;const fp=p.join(d,f);const s=fs.readFileSync(fp,'utf8');const t=s.replace(/url\(\\.\\/static\\/font/g,'url(../font');if(t!==s){fs.writeFileSync(fp,t);console.log('fixed',f)}}"
+          find web -name '*.map' -delete
+
+      - name: Build Windows installer (x64)
+        working-directory: packages/bruno-electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: |
+          node ../../node_modules/electron-builder/cli.js --win nsis --x64 \
+            --config electron-builder-config.js --config.npmRebuild=false --publish never
+
+      - name: Verify
+        working-directory: packages/bruno-electron/out
+        run: |
+          ls -lh
+          test -n "$(ls *.exe 2>/dev/null)" && echo 'exe OK'
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: bruno-win-x64
+          path: packages/bruno-electron/out/*.exe
+          retention-days: ${{ inputs.retention-days }}
+          if-no-files-found: error
