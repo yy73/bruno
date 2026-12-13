@@ -401,7 +401,7 @@ const ProjectSyncModal = ({ collection, onClose }) => {
       return __t('Not scanned yet — every endpoint will be imported.');
     }
     if (selectedEndpoints === 0) {
-      return __t('Nothing selected = import all endpoints');
+      return __t('Nothing selected — every endpoint will be imported. Use "Choose endpoints" to pick a subset.');
     }
     const counts = __t('Selected {selected} of {total} endpoints')
       .replace('{selected}', String(selectedEndpoints))

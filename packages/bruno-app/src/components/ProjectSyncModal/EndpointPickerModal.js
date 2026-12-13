@@ -28,13 +28,10 @@ const EndpointPickerModal = ({
   onClose
 }) => {
   const controllers = discovery?.controllers || [];
-  // The parent stores "nothing selected" as "import everything", so an empty
-  // committed selection has to open as "everything ticked".
-  const committedIsEmpty = !(committedClasses || []).length && !(committedMethods || []).length;
-  const [selectedClasses, setSelectedClasses] = useState(() =>
-    committedIsEmpty ? controllers.map((controller) => controller.qualifiedName) : committedClasses || []
-  );
-  const [selectedMethods, setSelectedMethods] = useState(() => (committedIsEmpty ? [] : committedMethods || []));
+  // Opens with nothing ticked: the user picks what to import. "Import
+  // everything" now needs an explicit "Select all" (or skipping the picker).
+  const [selectedClasses, setSelectedClasses] = useState(() => committedClasses || []);
+  const [selectedMethods, setSelectedMethods] = useState(() => committedMethods || []);
   const [expanded, setExpanded] = useState([]);
   const [filterText, setFilterText] = useState('');
 
@@ -99,12 +96,12 @@ const EndpointPickerModal = ({
     setSelectedMethods([]);
   };
 
-  // Scanning inside the picker starts from "everything ticked" (same default as the
-  // first scan used to set on the parent) and never touches the parent's selection.
+  // A scan inside the picker resets the draft to "nothing ticked" (the default)
+  // and never touches the parent's selection.
   const runScan = async () => {
     const result = await onScan();
     if (result?.controllers) {
-      setSelectedClasses(result.controllers.map((controller) => controller.qualifiedName));
+      setSelectedClasses([]);
       setSelectedMethods([]);
       setExpanded([]);
     }
@@ -202,11 +199,12 @@ const EndpointPickerModal = ({
         cancelText={__t('Cancel')}
         handleCancel={() => onClose()}
         handleConfirm={() => onConfirm({ classes: selectedClasses, methods: selectedMethods })}
+        confirmDisabled={totalEndpoints > 0 && selectedEndpoints === 0}
         dataTestId="endpoint-picker-modal"
       >
         <div className="flex flex-col gap-3">
           <p className="text-xs opacity-70">
-            {__t('Scan the project, then tick whole controllers or single endpoints. Nothing selected = import everything.')}
+            {__t('Scan the project, then tick the controllers or endpoints to import. Skipping this picker imports everything.')}
           </p>
 
           <div className="flex items-end gap-2">
@@ -272,7 +270,7 @@ const EndpointPickerModal = ({
 
               {selectedEndpoints === 0 ? (
                 <div className="text-xs" style={{ color: '#d97706' }}>
-                  {__t('Nothing selected = import all endpoints')}
+                  {__t('Select at least one endpoint to continue')}
                 </div>
               ) : null}
             </>

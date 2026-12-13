@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ThemeProvider } from 'providers/Theme';
 import EndpointPickerModal from './EndpointPickerModal';
 
@@ -54,21 +54,57 @@ describe('EndpointPickerModal', () => {
     expect(screen.getByTestId('endpoint-picker-tree')).toBeInTheDocument();
   });
 
-  it('opens with everything ticked when the parent means "import all", and hands the draft back on confirm', () => {
+  it('opens with nothing ticked and hands the draft back on confirm', () => {
     const onConfirm = jest.fn();
     renderPicker({ onConfirm });
 
-    expect(controllerBox('UserController').checked).toBe(true);
-    expect(controllerBox('OrderController').checked).toBe(true);
+    expect(controllerBox('UserController').checked).toBe(false);
+    expect(controllerBox('OrderController').checked).toBe(false);
+    expect(screen.getByTestId('endpoint-picker-count')).toHaveTextContent('Selected 0 of 3 endpoints');
 
-    // Untick one controller, then confirm: only the remaining one is handed back.
+    // Tick one controller, then confirm: only the ticked one is handed back.
     fireEvent.click(controllerBox('UserController'));
     fireEvent.click(screen.getByTestId('endpoint-picker-modal-submit-btn'));
 
     expect(onConfirm).toHaveBeenCalledWith({
-      classes: ['com.example.OrderController'],
+      classes: ['com.example.UserController'],
       methods: []
     });
+  });
+
+  it('disables confirm until at least one endpoint is ticked', () => {
+    const onConfirm = jest.fn();
+    renderPicker({ onConfirm });
+
+    const submit = () => screen.getByTestId('endpoint-picker-modal-submit-btn');
+    expect(submit()).toBeDisabled();
+    expect(screen.getByText('Select at least one endpoint to continue')).toBeInTheDocument();
+
+    fireEvent.click(controllerBox('OrderController'));
+    expect(submit()).not.toBeDisabled();
+    expect(screen.queryByText('Select at least one endpoint to continue')).not.toBeInTheDocument();
+
+    // Untick it again: back to nothing selected, confirm blocked and no payload sent.
+    fireEvent.click(controllerBox('OrderController'));
+    expect(submit()).toBeDisabled();
+    fireEvent.click(submit());
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
+  it('resets the draft to nothing ticked after a scan inside the picker', async () => {
+    const onConfirm = jest.fn();
+    renderPicker({
+      onConfirm,
+      selectedClasses: ['com.example.OrderController'],
+      onScan: jest.fn(async () => discovery)
+    });
+
+    expect(controllerBox('OrderController').checked).toBe(true);
+
+    fireEvent.click(screen.getByTestId('project-sync-scan'));
+
+    await waitFor(() => expect(controllerBox('OrderController').checked).toBe(false));
+    expect(controllerBox('UserController').checked).toBe(false);
   });
 
   it('starts from an explicit selection of single endpoints', () => {
