@@ -114,6 +114,12 @@ const addBruShimToContext = (vm, bru) => {
   vm.setProp(bruObject, 'getAllGlobalEnvVars', getAllGlobalEnvVars);
   getAllGlobalEnvVars.dispose();
 
+  let getGlobalEnvName = vm.newFunction('getGlobalEnvName', function () {
+    return marshallToVm(bru.getGlobalEnvName(), vm);
+  });
+  vm.setProp(bruObject, 'getGlobalEnvName', getGlobalEnvName);
+  getGlobalEnvName.dispose();
+
   let hasGlobalEnvVar = vm.newFunction('hasGlobalEnvVar', function (key) {
     return marshallToVm(bru.hasGlobalEnvVar(vm.dump(key)), vm);
   });
