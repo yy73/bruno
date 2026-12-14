@@ -1929,5 +1929,13 @@
   "will be removed in": "将在以下版本中移除",
   "will be replaced with": "将被替换为",
   "ws://localhost:8080 or wss://example.com": "ws://localhost:8080 或 wss://example.com",
-  "· Checked": "· 已检查"
+  "· Checked": "· 已检查",
+  "Current response size:": "当前响应大小：",
+  "Max Response Size (in MB)": "最大响应大小（MB）",
+  "Max response size must be a number": "最大响应大小必须是数字",
+  "Max response size must be 500 MB or less": "最大响应大小不能超过 500 MB",
+  "Number must be greater than 0": "必须大于 0",
+  "This response exceeds your configured preview size limit.": "该响应超过了您配置的预览大小上限。",
+  "You can increase the maximum response size in": "可在",
+  "to preview larger responses. Higher limits may impact performance and memory usage.": "中调高最大响应大小以预览更大的响应。上限过高可能影响性能与内存占用。"
 }

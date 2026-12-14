@@ -8,6 +8,7 @@ import {
   DEFAULT_SIDEBAR_WIDTH,
   DEFAULT_SIDEBAR_COLLAPSED
 } from 'utils/common/constants';
+import { DEFAULT_MAX_PREVIEW_SIZE_MB } from '@usebruno/common';
 import {
   getLocalStorageValue,
   setLocalStorageValue,
@@ -72,6 +73,9 @@ const initialState = {
       sslSession: {
         enabled: false
       }
+    },
+    response: {
+      maxPreviewSizeMB: DEFAULT_MAX_PREVIEW_SIZE_MB
     },
     ai: {
       enabled: false,
