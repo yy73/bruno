@@ -1548,7 +1548,6 @@
   "Show replace": "显示替换",
   "Show response content": "显示响应内容",
   "Show response in a table": "以表格显示响应",
-  "Show sidebar": "显示侧边栏",
   "Show the App tab and app view mode for this request": "为此请求显示 App 选项卡和 App 视图模式",
   "Show value": "显示值",
   "Showing spec file from": "正在显示规范文件，来自",
@@ -1931,11 +1930,11 @@
   "ws://localhost:8080 or wss://example.com": "ws://localhost:8080 或 wss://example.com",
   "· Checked": "· 已检查",
   "Current response size:": "当前响应大小：",
-  "Max Response Size (in MB)": "最大响应大小（MB）",
   "Max response size must be a number": "最大响应大小必须是数字",
   "Max response size must be 500 MB or less": "最大响应大小不能超过 500 MB",
   "Number must be greater than 0": "必须大于 0",
   "This response exceeds your configured preview size limit.": "该响应超过了您配置的预览大小上限。",
-  "You can increase the maximum response size in": "可在",
-  "to preview larger responses. Higher limits may impact performance and memory usage.": "中调高最大响应大小以预览更大的响应。上限过高可能影响性能与内存占用。"
+  "Max Preview Size (in MB)": "最大预览大小（MB）",
+  "Higher limits may impact performance and memory usage.": "上限过高可能影响性能与内存占用。",
+  "You can configure this limit in": "可在"
 }

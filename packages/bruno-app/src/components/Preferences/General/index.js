@@ -13,6 +13,7 @@ import { IconTrash, IconUpload } from '@tabler/icons';
 import path from 'utils/common/path';
 import { SettingsGroup, CheckboxSetting, SettingsField } from '../SettingsLayout';
 import { MAX_PREVIEW_SIZE_LIMIT_MB } from '@usebruno/common';
+import InfoTip from 'components/InfoTip';
 
 const General = () => {
   const preferences = useSelector((state) => state.app.preferences);
@@ -325,7 +326,20 @@ const General = () => {
         </SettingsGroup>
 
         <SettingsGroup title={__t('Response')}>
-          <SettingsField label={__t('Max Response Size (in MB)')} htmlFor="maxPreviewSizeMB" error={maxPreviewSizeError}>
+          <SettingsField
+            label={(
+              <span className="inline-flex items-center">
+                {__t('Max Preview Size (in MB)')}
+                <InfoTip
+                  className="tooltip-mod"
+                  content={__t('Higher limits may impact performance and memory usage.')}
+                  infotipId="max-preview-size-info"
+                />
+              </span>
+            )}
+            htmlFor="maxPreviewSizeMB"
+            error={maxPreviewSizeError}
+          >
             <input
               id="maxPreviewSizeMB"
               type="text"

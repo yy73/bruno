@@ -146,4 +146,32 @@ describe('stringifyEnvironment', () => {
       expect(parseEnvironment(yml).variables[0]).not.toHaveProperty('inheritedFrom');
     });
   });
+
+  it('omits empty / null / whitespace-only descriptions on plain and secret variables', () => {
+    const out = toOpenCollectionEnvironmentVariables([
+      { uid: 'u1', name: 'emptyDesc', value: 'a', type: 'text', enabled: true, secret: false, description: '' } as any,
+      { uid: 'u2', name: 'nullDesc', value: 'b', type: 'text', enabled: true, secret: false, description: null } as any,
+      { uid: 'u3', name: 'spacesDesc', value: 'c', type: 'text', enabled: true, secret: false, description: '   ' } as any,
+      { uid: 'u4', name: 'emptySecretDesc', value: '', type: 'text', enabled: true, secret: true, description: '' } as any
+    ]);
+
+    expect(out).toEqual([
+      { name: 'emptyDesc', value: 'a' },
+      { name: 'nullDesc', value: 'b' },
+      { name: 'spacesDesc', value: 'c' },
+      { secret: true, name: 'emptySecretDesc' }
+    ]);
+  });
+
+  it('keeps non-empty descriptions as written, including surrounding spaces', () => {
+    const out = toOpenCollectionEnvironmentVariables([
+      { uid: 'u1', name: 'host', value: 'x', type: 'text', enabled: true, secret: false, description: '  API host  ' } as any,
+      { uid: 'u2', name: 'token', value: '', type: 'text', enabled: true, secret: true, description: 'Auth token' } as any
+    ]);
+
+    expect(out).toEqual([
+      { name: 'host', value: 'x', description: '  API host  ' },
+      { secret: true, name: 'token', description: 'Auth token' }
+    ]);
+  });
 });

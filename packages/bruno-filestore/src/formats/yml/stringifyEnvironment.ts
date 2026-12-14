@@ -23,7 +23,8 @@ export const toOpenCollectionEnvironmentVariables = (variables: BrunoEnvironment
         if (v.enabled === false) {
           secretVar.disabled = true;
         }
-        if (v.description !== undefined) {
+        // 空/纯空白描述不写：parseEnvironment 读回来是「无描述」，写了会让每次重存都改动文件
+        if (v.description?.trim().length) {
           secretVar.description = v.description;
         }
         return secretVar;
@@ -40,7 +41,7 @@ export const toOpenCollectionEnvironmentVariables = (variables: BrunoEnvironment
         variable.disabled = true;
       }
 
-      if (v.description !== undefined) {
+      if (v.description?.trim().length) {
         variable.description = v.description;
       }
 

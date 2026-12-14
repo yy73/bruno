@@ -66,11 +66,10 @@ const LargeResponseWarning = ({ item, collectionUid, responseSize, isDownloadOnl
             <br />
             {__t('Current response size:')} <span className="size-highlight current-size">{formatSize(responseSize)}</span>
             {' '}
-            {__t('You can increase the maximum response size in')}{' '}
+            {__t('You can configure this limit in')}{' '}
             <button className="text-link" onClick={openPreferences} data-testid="large-response-open-preferences">
               {__t('Preferences')}
-            </button>{' '}
-            {__t('to preview larger responses. Higher limits may impact performance and memory usage.')}
+            </button>.
           </div>
         </div>
       </div>
@@ -93,11 +92,11 @@ const LargeResponseWarning = ({ item, collectionUid, responseSize, isDownloadOnl
           onClick={downloadResponseToFile}
           disabled={!response.dataBuffer && !response.storedRequestUid}
           data-testid="large-response-download"
-          title={__t('Download response to file')}
+          title={__t('Save response to file')}
           color="secondary"
           size="sm"
         >
-          {__t('Save response to file')}
+          {__t('Download')}
         </Button>
         <Button
           icon={<IconCopy size={18} strokeWidth={1.5} />}
