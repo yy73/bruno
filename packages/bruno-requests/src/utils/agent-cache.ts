@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { markAgentLenient } from '../network/content-length-with-transfer-encoding';
 import tls from 'node:tls';
 import type { Agent as HttpAgent } from 'node:http';
 import type { Agent as HttpsAgent } from 'node:https';
@@ -281,6 +282,8 @@ function getOrCreateAgentInternal<TOptions extends HttpAgentOptions>(
   } else {
     agent = new BaseAgentClass(resolvedOptions);
   }
+
+  markAgentLenient(agent);
 
   if (!disableCache) {
     // Evict oldest entry if cache is full (LRU eviction)
