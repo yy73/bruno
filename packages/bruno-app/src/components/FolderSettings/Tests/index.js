@@ -43,6 +43,7 @@ const Tests = ({ collection, folder }) => {
       <div className="text-xs mb-4 text-muted">{__t("These tests will run any time a request in this folder is sent.")}</div>
       <div className="relative h-full">
         <CodeEditor
+          scriptType="tests"
           ref={testsEditorRef}
           collection={collection}
           docKey="folder-tests"

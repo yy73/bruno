@@ -6,6 +6,9 @@ packages/*/dist/
 packages/bruno-electron/out/
 packages/bruno-electron/web/
 
+# 脚本 API manifest（generate:script-api-manifest 生成，不入库）
+packages/bruno-app/src/utils/codemirror/generated/
+
 # 根目录构建残留
 /index.*.js*
 

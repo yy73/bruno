@@ -41,6 +41,9 @@ jobs:
       - name: Bundle JS sandbox libraries
         run: npm run sandbox:bundle-libraries --workspace=packages/bruno-js
 
+      - name: Generate script API manifest
+        run: npm run generate:script-api-manifest
+
       - name: Build web
         run: npm run build:web
 

@@ -42,6 +42,7 @@ const Tests = ({ collection }) => {
       <div className="text-xs mb-4 text-muted">{__t("These tests will run any time a request in this collection is sent.")}</div>
       <div className="relative h-full">
         <CodeEditor
+          scriptType="tests"
           ref={testsEditorRef}
           collection={collection}
           docKey="collection-tests"

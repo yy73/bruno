@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+
 module.exports = {
   rootDir: '.',
   transform: {
@@ -7,6 +9,9 @@ module.exports = {
     '/node_modules/(?!strip-json-comments|nanoid|xml-formatter)/'
   ],
   moduleNameMapper: {
+    '^script-api-manifest$': fs.existsSync('./src/utils/codemirror/generated/script-api-manifest.json')
+      ? '<rootDir>/src/utils/codemirror/generated/script-api-manifest.json'
+      : '<rootDir>/src/utils/codemirror/script-api-manifest.empty.json',
     '\\.(css|less|scss|sass)$': '<rootDir>/jest.cssMock.js',
     '^src/(.*)$': '<rootDir>/src/$1',
     '^assets/(.*)$': '<rootDir>/src/assets/$1',

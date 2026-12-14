@@ -12,6 +12,8 @@ import { useSelector } from 'react-redux';
 import { debounce, isEqual } from 'lodash';
 import { defineCodeMirrorBrunoVariablesMode } from 'utils/common/codemirror';
 import { setupAutoComplete, showRootHints } from 'utils/codemirror/autocomplete';
+import { HINT_ROOTS } from 'utils/codemirror/scriptApi';
+import './brunoApiInfo';
 import StyledWrapper from './StyledWrapper';
 import StatusBar from './StatusBar';
 import * as jsonlint from '@prantlf/jsonlint';
@@ -45,6 +47,11 @@ window.JSHINT = JSHINT;
 const NORMAL_GUTTERS = ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'];
 const TAB_SIZE = 2;
 
+const brunoApiInfoOption = (props, degraded) => {
+  const showHintsFor = props.showHintsFor || [];
+  return !degraded && showHintsFor.some((group) => HINT_ROOTS.includes(group)) ? { scriptType: props.scriptType } : false;
+};
+
 const buildCodeMirrorOptions = ({
   profile,
   props,
@@ -69,6 +76,7 @@ const buildCodeMirrorOptions = ({
       collection: props.collection,
       item: props.item
     } : false,
+    brunoApiInfo: brunoApiInfoOption(props, degraded),
     keyMap: 'sublime',
     autoCloseBrackets: !degraded,
     matchBrackets: !degraded,
@@ -104,10 +112,12 @@ const applyEditorProfile = (
     item: props.item
   } : false);
   editor.setOption('mode', degraded ? null : (props.mode || 'application/ld+json'));
+  editor.setOption('brunoApiInfo', brunoApiInfoOption(props, degraded));
 
   if (degraded) {
     disableEnhancedFeatures?.();
     editor.setOption('lint', false);
+    editor.setOption('brunoApiInfo', false);
     return;
   }
 
@@ -210,10 +220,10 @@ class CodeEditor extends React.Component {
         },
         'Shift-Tab': 'indentLess',
         'Ctrl-Space': (cm) => {
-          showRootHints(cm, this.props.showHintsFor);
+          showRootHints(cm, this.props.showHintsFor, this.props.scriptType);
         },
         'Cmd-Space': (cm) => {
-          showRootHints(cm, this.props.showHintsFor);
+          showRootHints(cm, this.props.showHintsFor, this.props.scriptType);
         },
         'Ctrl-Y': 'foldAll',
         'Cmd-Y': 'foldAll',
@@ -379,6 +389,7 @@ class CodeEditor extends React.Component {
     this.addOverlay();
     this.brunoAutoCompleteCleanup = setupAutoComplete(editor, {
       showHintsFor: this.props.showHintsFor,
+      scriptType: this.props.scriptType,
       getAllVariables: () => getVariableNamesWithScope(this.props.collection, this.props.item)
     });
 
